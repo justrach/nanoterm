@@ -246,6 +246,7 @@ pub fn keys(c: *ui.Context, a: *Session, s: *Screen) void {
         .home => if (s.app_cursor) "\x1bOH" else "\x1b[H",
         .end => if (s.app_cursor) "\x1bOF" else "\x1b[F",
         .delete => if (in.alt) "\x1bd" else "\x1b[3~",
+        .insert => "\x1b[2~",
         .page_up => "\x1b[5~",
         .page_down => "\x1b[6~",
         .f1 => "\x1bOP",

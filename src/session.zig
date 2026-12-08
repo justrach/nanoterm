@@ -275,6 +275,7 @@ pub const Session = struct {
         if (a.model_choice) |m| a.gpa.free(m);
         a.branch_for.deinit(a.gpa);
         a.queue.deinit(a.gpa);
+        a.input.deinit();
     }
 
     fn startShell(a: *Session, start_dir: []const u8) !void {

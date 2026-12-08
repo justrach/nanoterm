@@ -98,7 +98,7 @@ fn shortcuts(w: *Workspace, c: *ui.Context) void {
         if (c.shortcut(.{ .key = S.escape })) w.closeOverlay();
         if (w.overlay == .palette) {
             const all = std.enums.values(@import("palette.zig").Scope);
-            const at = @intFromEnum(w.scope);
+            const at = @backingInt(w.scope);
             if (c.shortcut(.{ .key = S.tab, .shift = true })) {
                 w.scope = all[(at + all.len - 1) % all.len];
                 w.pick = 0;
@@ -127,7 +127,7 @@ fn shortcuts(w: *Workspace, c: *ui.Context) void {
     if (c.shortcut(binds.shortcut("Cmd+K"))) s.clear();
     if (c.shortcut(.{ .key = 'c', .ctrl = true })) s.interrupt();
     // ^D on an empty input: the program's end of input, as in a terminal.
-    if (s.input.len == 0 and program.reading(s) and c.shortcut(.{ .key = 'd', .ctrl = true })) program.eof(s);
+    if (s.input.text().len == 0 and program.reading(s) and c.shortcut(.{ .key = 'd', .ctrl = true })) program.eof(s);
     if (c.shortcut(binds.shortcut("Cmd+Up"))) selectBlock(s, -1);
     if (c.shortcut(binds.shortcut("Cmd+Down"))) selectBlock(s, 1);
     if (s.menu.open) {
@@ -159,7 +159,7 @@ fn shortcuts(w: *Workspace, c: *ui.Context) void {
         if (s.agent) |ag| if (ag.status == .working) return ag.cancel();
         if (s.selected != null) {
             s.selected = null;
-        } else if (s.input.len == 0) s.lock = null;
+        } else if (s.input.text().len == 0) s.lock = null;
     }
 }
 
