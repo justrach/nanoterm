@@ -26,10 +26,17 @@ pub fn markdown(c: *ui.Context, src: []const u8) void {
 /// Where relative pictures are, while a file's Markdown is drawn.
 var base: ?[]const u8 = null;
 
+/// Decoded pixels the window keeps for pictures: an answer's screenshots
+/// are large (2.6 MB each once shrunk to fit), and scrolling back over a
+/// few of them should copy what was decoded, not decode the files again.
+/// nanoui keeps 12 MB by default, which is four of them.
+const picture_limits: ui.ImageLimits = .{ .decoded_bytes = 32 * 1024 * 1024 };
+
 /// Draws the Markdown `src` of a file in folder `dir` (its pictures are
 /// beside it).
 pub fn markdownIn(c: *ui.Context, src: []const u8, dir: ?[]const u8) void {
     base = dir;
+    ui.imageLimits(c, picture_limits);
     defer base = null;
     const blocks = md.parse(c.alloc(), src, palette());
     const col = ui.div(c).column().wFull();
@@ -115,8 +122,8 @@ fn figure(c: *ui.Context, im: md.Image, bytes: []const u8, alt: []const u8, styl
     defer fig.end();
     {
         // A badge from the web is drawn bare; a screenshot in a frame.
-    var frame = ui.div(c).column();
-    if (!web(im.src)) frame = frame.p(1).rounded(11).border(theme.border).bg(theme.panel);
+        var frame = ui.div(c).column();
+        if (!web(im.src)) frame = frame.p(1).rounded(11).border(theme.border).bg(theme.panel);
         defer frame.end();
         if (frame.clicked()) {
             var buf: [4096]u8 = undefined;
